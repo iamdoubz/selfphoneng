@@ -39,7 +39,8 @@ The owner has one (2026-12-02); test once the server runs the `feat/ht802-ata` b
       api log means it doesn't).
 - [ ] Both ports register from the fetched file (its Status page and `pjsip show contacts`).
 - [ ] Dial plan: 911 and a full 10-digit number go out at once; an internal number waits for the
-      pause or `#`.
+      pause or `#`. 2026-12-03: `xxx` sent `955` of `9 555…` (busy mid-number); now `xxx+`, test
+      9 + 10 digits again. Pasted by hand the same day: 9 + 10 digits calls out (owner).
 
 ## Someone else installs it (M11)
 

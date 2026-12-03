@@ -102,7 +102,8 @@ describe.skipIf(!hasTestDb)('extensions API', () => {
       port: 5060,
       username: '101',
       webUsername: '101-web',
-      dialPlan: '{ 911 | 9911 | xxx | *x+ | **x+ }', // no trunk yet, so no outbound routes
+      // no trunk yet, so no outbound routes; xxx+ waits: 991 is the start of 9911
+      dialPlan: '{ 911 | 9911 | xxx+ | *x+ | **x+ }',
     });
     expect(pjsip()).toContain(`password = ${r.json().password}`);
     const [a] = await t.db
