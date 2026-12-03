@@ -5,10 +5,11 @@ tag (08 §3.1): `selfphoneng-api`, `selfphoneng-asterisk` and `selfphoneng-probe
 the Gitea registry. From v0.0.3 the release also has the probe as downloads for machines without
 Docker.
 
-## Unreleased
+## v0.0.16 — 2026-12-02
 
 **Before you update:** this version changes the database (adapter lines); the api backs up
-first, by itself.
+first, by itself. Portainer: change both tags to `0.0.16` and redeploy. Compose:
+`sudo scripts/update.sh v0.0.16`.
 
 - **Analog phones set themselves up:** a Grandstream HT802 V2 adapter can now be added on
   **Phones** like a desk phone, with a user for each of its two ports. It gets both accounts, the
