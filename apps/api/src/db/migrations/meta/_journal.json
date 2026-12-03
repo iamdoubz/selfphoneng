@@ -141,6 +141,13 @@
       "when": 1794421952726,
       "tag": "0019_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796270679279,
+      "tag": "0020_device_lines",
+      "breakpoints": true
     }
   ]
 }

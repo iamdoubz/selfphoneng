@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gs_provision version="1">
+  <mac>001565abcdef</mac>
+  <config version="1">
+    <P271>1</P271>                                 <!-- port 1 active -->
+    <P3>Dan &quot;D&quot; &lt;Doe&gt; &amp; Co  x = 1</P3>         <!-- port 1 name -->
+    <P47>pbx.example.com:5060</P47>              <!-- port 1 SIP server -->
+    <P48></P48>                                  <!-- port 1 outbound proxy -->
+    <P35>101</P35>                               <!-- port 1 SIP user ID -->
+    <P36>101</P36>                               <!-- port 1 auth ID -->
+    <P34>Ab3dEf9hIj2kLm4nOp6qRs8t</P34>          <!-- port 1 password -->
+    <P130>0</P130>                                 <!-- port 1 SIP transport -->
+    <P31>1</P31>                                 <!-- port 1 SIP registration -->
+    <P243>1</P243>                                 <!-- port 1 SIP from the PBX only -->
+    <P228>1</P228>                                 <!-- port 1 fax: pass-through -->
+    <P4200>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx | *x+ | **x+ }</P4200> <!-- port 1 dial plan -->
+    <P401>1</P401>                                 <!-- port 2 active -->
+    <P703>Ann Lee</P703>                           <!-- port 2 name -->
+    <P747>pbx.example.com:5060</P747>              <!-- port 2 SIP server -->
+    <P748></P748>                                  <!-- port 2 outbound proxy -->
+    <P735>102</P735>                               <!-- port 2 SIP user ID -->
+    <P736>102</P736>                               <!-- port 2 auth ID -->
+    <P734>Zz9yXx8wVv7uTt6sRr5qPp4o</P734>          <!-- port 2 password -->
+    <P830>0</P830>                                 <!-- port 2 SIP transport -->
+    <P731>1</P731>                                 <!-- port 2 SIP registration -->
+    <P743>1</P743>                                 <!-- port 2 SIP from the PBX only -->
+    <P710>1</P710>                                 <!-- port 2 fax: pass-through -->
+    <P4201>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx | *x+ | **x+ }</P4201> <!-- port 2 dial plan -->
+    <P212>2</P212>                                 <!-- config upgrade via HTTPS -->
+    <P237>pbx.example.com/prov</P237>              <!-- config server path -->
+    <P1360>001565abcdef</P1360>                      <!-- config server username -->
+    <P1361>Pr0vPassw0rdXyZ12345</P1361>              <!-- config server password -->
+  </config>
+</gs_provision>

@@ -17,6 +17,7 @@ import {
   type ProvisionContext,
 } from '../provisioning/context.ts';
 import { allowProvRequest, recordProvFailure } from '../provisioning/limiter.ts';
+import { grandstreamAta } from '../provisioning/templates/grandstream-ata.ts';
 import { grandstream, grandstreamPhonebook } from '../provisioning/templates/grandstream.ts';
 import { polycom, polycomMaster } from '../provisioning/templates/polycom.ts';
 import { snom } from '../provisioning/templates/snom.ts';
@@ -47,7 +48,10 @@ const FILES: { re: RegExp; by: Partial<Record<PhoneVendor, [type: string, render
     by: { yealink: [TEXT, config(yealink)], polycom: [XML, config(polycomMaster)] },
   },
   { re: /^phone-([0-9a-f]{12})\.cfg$/, by: { polycom: [XML, config(polycom)] } },
-  { re: /^cfg([0-9a-f]{12})\.xml$/, by: { grandstream: [XML, config(grandstream)] } },
+  {
+    re: /^cfg([0-9a-f]{12})\.xml$/,
+    by: { grandstream: [XML, config(grandstream)], grandstream_ata: [XML, config(grandstreamAta)] },
+  },
   // snom<model>-<MAC>.htm (the model-wide snom<model>.htm is a 404: nothing in it).
   { re: /^snom[a-z0-9]*-([0-9a-f]{12})\.htm$/, by: { snom: [XML, config(snom)] } },
   // Yealink: phonebook/<mac>.xml; Grandstream appends /phonebook.xml to the path it's given.

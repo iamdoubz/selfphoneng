@@ -5,6 +5,17 @@ tag (08 §3.1): `selfphoneng-api`, `selfphoneng-asterisk` and `selfphoneng-probe
 the Gitea registry. From v0.0.3 the release also has the probe as downloads for machines without
 Docker.
 
+## Unreleased
+
+**Before you update:** this version changes the database (adapter lines); the api backs up
+first, by itself.
+
+- **Analog phones set themselves up:** a Grandstream HT802 V2 adapter can now be added on
+  **Phones** like a desk phone, with a user for each of its two ports. It gets both accounts, the
+  dial plan and fax pass-through. See the [analog phones guide](docs/admin-guide/ata.md).
+- **Fixed:** the ATA guide now says where the user's **Credentials** tab is, and why it can be
+  greyed out.
+
 ## v0.0.15 — 2026-11-11
 
 **Before you update:** this version changes the database (photos); the api backs up first, by

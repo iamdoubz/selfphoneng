@@ -4,22 +4,42 @@ An analog telephone adapter (ATA) connects ordinary phones, with a phone cord, t
 Each port of the ATA is one user's phone. Calls, voicemail (with the stutter dial tone when a
 message waits), `*` codes, transfer with the hook flash, and 911 all work.
 
-For now you set an ATA up by hand, in its own web page. Automatic setup, like the desk phones
-get, is planned for the Grandstream HT802 V2 first.
+A Grandstream HT802 V2 can set itself up, like the desk phones: see
+[Automatic setup](#automatic-setup-grandstream-ht802-v2). Other adapters you set up by hand, in
+their own web page, as below.
 
-Field names below are from Grandstream's HT802 V2 guide; other HT80x/HT81x models and firmware
+Field names below are from the HT802 V2 (firmware 1.0.11.4); other HT80x/HT81x models and firmware
 versions may name them a little differently.
 
-## 1. In SelfPhoneNG
+## Automatic setup (Grandstream HT802 V2)
 
 1. **Users**: one user for each port you'll use (port 2 can stay empty).
-2. Open the user, **Credentials** tab, **Reveal password**. Keep the server, port, username,
+2. **Phones** → **Add phone**: the MAC (on the label underneath), make **Grandstream HT802
+   analog adapter**, the **Port 1 user** and, if you use it, the **Port 2 user**. Save.
+3. The phone's drawer shows the **Config Server Path**, **Username** and **Password**. In the
+   adapter's web page, **Maintenance** → **Upgrade and Provisioning** → **Config File**: set
+   **Config Upgrade via** to **HTTPS** and enter those three. Click **Apply**, then reboot the
+   adapter.
+4. **Phones** shows when it last fetched its settings; its **Status** page shows both ports
+   **Registered**.
+
+It gets each port's account, the dial plan, fax pass-through, and "SIP messages from the PBX
+only". A port with no user is switched off. After changing outbound routes or numbering, reboot
+the adapter so it fetches the new dial plan.
+
+## Setting it up by hand
+
+### 1. In SelfPhoneNG
+
+1. **Users**: one user for each port you'll use (port 2 can stay empty).
+2. Open the user, **Credentials** tab (the last one; greyed out until the user has an extension
+   number: give them one on **General** and save), **Reveal password**. Keep the server, port, username,
    password and **dial plan** at hand. Viewing it is recorded in the audit log.
 
 You don't need to add the ATA on the Phones page: "Other (set up by hand)" there shows the same
 settings, and is only for one line per device.
 
-## 2. On the ATA (Grandstream HT802 V2)
+### 2. On the ATA (Grandstream HT802 V2)
 
 Plug the ATA into the office network and find its address (in the router's list of devices, or
 dial `***` then `02` on the analog phone to hear it). Open `http://<its address>`. The admin
@@ -46,7 +66,7 @@ On **FXS PORT 1** (and **FXS PORT 2** with the second user):
 Click **Apply**. On the **Status** page the port should say **Registered** within a minute, and on
 the server `pjsip show contacts` ([Troubleshooting](troubleshooting.md)) lists the extension.
 
-### Dial plan
+#### Dial plan
 
 An analog phone has no send button: the ATA decides when you've finished dialing. Its default
 dial plan, `{ x+ | … }`, always waits about 4 seconds after the last digit, even for 911. Paste
@@ -66,7 +86,7 @@ looks like:
   and the lengths of your internal numbers: after changing either (a new route, or Settings →
   Numbering), copy it again.
 
-## 3. Things to know
+## Things to know
 
 - **911:** each port's user has its own emergency caller ID, like any phone (Users →
   Emergency). An ATA that moves to another address needs the E911 address updated at voip.ms.

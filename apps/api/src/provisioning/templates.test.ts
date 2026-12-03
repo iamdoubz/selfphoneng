@@ -5,11 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { phoneTimezone } from '@selfphoneng/shared';
 import type { PhonebookEntry, ProvisionContext } from './context.ts';
 import { dialRules } from './dialplan.ts';
+import { grandstreamAta } from './templates/grandstream-ata.ts';
 import { grandstream, grandstreamPhonebook } from './templates/grandstream.ts';
 import { gmtOffsetSeconds, polycom, polycomMaster } from './templates/polycom.ts';
 import { snom } from './templates/snom.ts';
 import { yealink, yealinkPhonebook } from './templates/yealink.ts';
 
+const EXT = {
+  number: '101',
+  name: 'Dan "D" <Doe> & Co\r\nx = 1',
+  sipPassword: 'Ab3dEf9hIj2kLm4nOp6qRs8t',
+};
 const ctx = (over: Partial<ProvisionContext> = {}): ProvisionContext => ({
   mac: '001565abcdef',
   vendor: 'yealink',
@@ -17,11 +23,8 @@ const ctx = (over: Partial<ProvisionContext> = {}): ProvisionContext => ({
   host: 'pbx.example.com',
   sipPort: 5060,
   transport: 'udp',
-  ext: {
-    number: '101',
-    name: 'Dan "D" <Doe> & Co\r\nx = 1',
-    sipPassword: 'Ab3dEf9hIj2kLm4nOp6qRs8t',
-  },
+  ext: EXT,
+  lines: [{ port: 1, ext: EXT }],
   voicemailNumber: '*97',
   blf: [
     { number: '102', label: 'Ann Lee' },
@@ -50,6 +53,27 @@ const book: PhonebookEntry[] = [
 ];
 
 describe('phone templates', () => {
+  it('Grandstream HT802: a user per port; an empty port is switched off', async () => {
+    const ann = { number: '102', name: 'Ann Lee', sipPassword: 'Zz9yXx8wVv7uTt6sRr5qPp4o' };
+    const two = grandstreamAta(
+      ctx({
+        vendor: 'grandstream_ata',
+        model: 'HT802',
+        lines: [
+          { port: 1, ext: EXT },
+          { port: 2, ext: ann },
+        ],
+      }),
+    );
+    await expect(two).toMatchFileSnapshot('./__golden__/grandstream-ata.xml');
+    expect(two).not.toMatch(/^x = 1/m);
+    const one = grandstreamAta(ctx({ vendor: 'grandstream_ata' }));
+    expect(one).toContain('<P271>1</P271>');
+    expect(one).toContain('<P401>0</P401>');
+    expect(one).toContain('<P734></P734>');
+    expect(one).not.toContain('P4201');
+  });
+
   it('Yealink config: account, BLF keys (the rest cleared), time, phonebook, provisioning', async () => {
     const out = yealink(ctx());
     await expect(out).toMatchFileSnapshot('./__golden__/yealink.cfg');

@@ -179,6 +179,58 @@ describe.skipIf(!hasTestDb)('/api/devices and /prov', () => {
     expect(file.body).toContain(`<P1361>${gs.provisioningPassword}</P1361>`);
   });
 
+  it('07 §3.7: an HT802 gets a user per port; only an ATA has a second line', async () => {
+    const ann = (await req('POST', '/api/extensions', { number: '102', name: 'Ann Lee' })).json();
+    const annPass = (await req('GET', `/api/extensions/${ann.id}/sip-credentials`)).json().password;
+    const r = await req('POST', '/api/devices', {
+      mac: 'ec:74:d7:00:00:01',
+      vendor: 'grandstream_ata',
+      model: 'HT802',
+      extensionId: extId,
+      lines: [{ port: 2, extensionId: ann.id }],
+    });
+    expect(r.statusCode).toBe(201);
+    const ata = r.json();
+    expect(ata.lines).toEqual([
+      { port: 2, extensionId: ann.id, extensionNumber: '102', extensionName: 'Ann Lee' },
+    ]);
+    const get = () =>
+      prov('cfgec74d7000001.xml', '192.168.1.60', ata.provisioningPassword, ata.mac);
+    let file = await get();
+    expect(file.statusCode).toBe(200);
+    expect(file.body).toContain('<P35>101</P35>');
+    expect(file.body).toContain('<P735>102</P735>');
+    expect(file.body).toContain(`<P734>${annPass}</P734>`);
+    expect(file.body).toContain('<P401>1</P401>');
+
+    const p = (await req('GET', `/api/devices/${ata.id}/config-preview`)).json();
+    expect(p.content).not.toContain(sipPassword);
+    expect(p.content).not.toContain(annPass);
+    expect(p.content).not.toContain(ata.provisioningPassword);
+
+    const listed = (await req('GET', '/api/devices')).json().items;
+    expect(listed.find((d: { id: string }) => d.id === ata.id).lines).toHaveLength(1);
+
+    // Port 2 emptied: switched off, its password gone from the file.
+    expect((await req('PATCH', `/api/devices/${ata.id}`, { lines: [] })).statusCode).toBe(200);
+    file = await get();
+    expect(file.body).toContain('<P401>0</P401>');
+    expect(file.body).not.toContain(annPass);
+
+    const desk = await req('POST', '/api/devices', {
+      mac: '001565000099',
+      vendor: 'yealink',
+      extensionId: extId,
+      lines: [{ port: 2, extensionId: ann.id }],
+    });
+    expect(desk.statusCode).toBe(400);
+    expect(
+      (await req('GET', '/api/devices')).json().items.map((d: { mac: string }) => d.mac),
+    ).not.toContain('001565000099');
+    await req('DELETE', `/api/devices/${ata.id}`);
+    await req('DELETE', `/api/extensions/${ann.id}`);
+  });
+
   it('Polycom and Snom (experimental): each make gets only its own files', async () => {
     const add = async (mac: string, vendor: string) =>
       (await req('POST', '/api/devices', { mac, vendor, extensionId: extId })).json();
