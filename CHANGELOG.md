@@ -5,6 +5,20 @@ tag (08 §3.1): `selfphoneng-api`, `selfphoneng-asterisk` and `selfphoneng-probe
 the Gitea registry. From v0.0.3 the release also has the probe as downloads for machines without
 Docker.
 
+## v0.0.18 — 2026-12-03
+
+**Before you update:** no database changes since v0.0.17. Coming from v0.0.15 or v0.0.16 (don't
+use v0.0.16), update straight to this one; it changes the database (v0.0.16's adapter lines) and
+the api backs up first, by itself. Portainer: change both tags to `0.0.18` and redeploy.
+Compose: `sudo scripts/update.sh v0.0.18`.
+
+- **Fixed:** dialing 9 and a number on an analog phone (Grandstream HT802) gave a busy tone
+  partway through: the adapter sent the first three digits as an internal number. Internal
+  numbers, and 10-digit numbers when the outside-line prefix is on, now wait for **#** or a
+  short pause; 911, 9911 and complete outside numbers still go out at once. 9911 can be dialed
+  again too. The adapter picks up the new dial plan the next time it fetches its settings
+  (reboot it); one set up by hand needs the **Dial plan** from the Credentials tab pasted again.
+
 ## v0.0.17 — 2026-12-03
 
 **Don't use v0.0.16:** its release failed and it is missing the fix below. Coming from v0.0.15
