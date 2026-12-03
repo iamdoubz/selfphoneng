@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { LiveMessage } from '@selfphoneng/shared';
 import { extensions, voicemailMessages, webhookDeliveries, webhooks } from '../src/db/schema.ts';
 import { parseCallerId, type watchVoicemail } from '../src/services/voicemail.ts';
@@ -183,11 +183,16 @@ describe.skipIf(!hasTestDb)('voicemail watcher', () => {
       await w.scan('101');
       const r = (await rows()).find((x) => x.msgId === '1792300700-00000004')!;
       expect(r.transcript).toBe('Please call me.');
-      // A webhook goes off this server: the words stay here (10 §1, 08 §7 #6).
-      const [hook] = await t.db
-        .select()
-        .from(webhookDeliveries)
-        .where(eq(webhookDeliveries.event, 'voicemail.new'));
+      // A webhook goes off this server: the words stay here (10 §1, 08 §7 #6). It's queued
+      // without waiting, so it can land after scan() returns.
+      const hook = await vi.waitFor(async () => {
+        const [h] = await t.db
+          .select()
+          .from(webhookDeliveries)
+          .where(eq(webhookDeliveries.event, 'voicemail.new'));
+        expect(h).toBeDefined();
+        return h;
+      });
       expect((hook!.payload as { data: object }).data).toMatchObject({ id: r.id });
       expect((hook!.payload as { data: object }).data).not.toHaveProperty('transcript');
       expect(t.mails.at(-1)!.text).toContain(
