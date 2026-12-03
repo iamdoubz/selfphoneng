@@ -5,7 +5,18 @@ tag (08 §3.1): `selfphoneng-api`, `selfphoneng-asterisk` and `selfphoneng-probe
 the Gitea registry. From v0.0.3 the release also has the probe as downloads for machines without
 Docker.
 
-## v0.0.16 — 2026-12-02
+## v0.0.17 — 2026-12-03
+
+**Don't use v0.0.16:** its release failed and it is missing the fix below. Coming from v0.0.15
+or v0.0.16, update straight to this one; the database change is v0.0.16's (adapter lines), and
+the api backs up first, by itself. Portainer: change both tags to `0.0.17` and redeploy. Compose:
+`sudo scripts/update.sh v0.0.17`.
+
+- **Fixed:** the api no longer stops when it loses an idle database connection (PostgreSQL
+  restarting, a network blip); it logs it and reconnects on the next query.
+- Everything in v0.0.16 below.
+
+## v0.0.16 — 2026-12-02 (broken, don't use)
 
 **Before you update:** this version changes the database (adapter lines); the api backs up
 first, by itself. Portainer: change both tags to `0.0.16` and redeploy. Compose:
