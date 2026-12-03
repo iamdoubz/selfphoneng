@@ -74,14 +74,19 @@ the **Dial plan** from the Credentials tab into **Dial Plan** instead. For the u
 looks like:
 
 ```
-{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx | *x+ | **x+ }
+{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx+ | *x+ | **x+ }
 ```
 
 - 911 and 9911 go out at once (US law requires 911 to work without a prefix).
 - 10- and 11-digit numbers go out at once. International numbers (`011…`, when that route is on)
   go after a pause.
 - Internal numbers and `*` codes go after a pause (an internal number could be the start of an
-  outside one), or press **#** to send now.
+  outside one), or press **#** to send now. That's what the `+` in `xxx+` does: the ATA sends
+  the moment a rule without `+` matches, so a plain `xxx` would send `955` while you're still
+  dialing `9 555…` (a busy tone mid-number means an old dial plan: copy it again).
+- With the outside-line prefix on (**Outbound rules**, `9` by default), 10-digit numbers dialed
+  without the 9 also wait for the pause or **#**: `9555123456` could be the start of 9 + an
+  11-digit number.
 - Numbers that match no rule can't be dialed from the ATA. It's made from your outbound routes
   and the lengths of your internal numbers: after changing either (a new route, or Settings →
   Numbering), copy it again.

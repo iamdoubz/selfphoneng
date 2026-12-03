@@ -96,8 +96,15 @@ function set(s: string): string {
 
 export const ruleText = (r: DialRule) => r.pos.map(set).join('') + (r.more ? 'x+' : '');
 
-/** Grandstream's Dial Plan: `{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | … }`. */
-export const grandstreamDialPlan = (rules: DialRule[]) => `{ ${rules.map(ruleText).join(' | ')} }`;
+/**
+ * Grandstream's Dial Plan: `{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | xxx+ | … }`. A Grandstream sends
+ * the moment a fixed rule matches, even when a longer rule could still match (an HT802 sent `955`
+ * of `9 555…` to `xxx`), so a rule a longer one continues ends in `+`: it waits for # or the pause.
+ */
+export const grandstreamDialPlan = (rules: DialRule[]) => {
+  const now = new Set(dialNowRules(rules));
+  return `{ ${rules.map((r) => ruleText(r) + (r.more || now.has(r) ? '' : '+')).join(' | ')} }`;
+};
 
 /** The rules for this install: enabled outbound routes, with and without the outside-line
  * prefix, and internal number lengths. */

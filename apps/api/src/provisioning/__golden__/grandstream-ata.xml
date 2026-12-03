@@ -13,7 +13,7 @@
     <P31>1</P31>                                 <!-- port 1 SIP registration -->
     <P243>1</P243>                                 <!-- port 1 SIP from the PBX only -->
     <P228>1</P228>                                 <!-- port 1 fax: pass-through -->
-    <P4200>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx | *x+ | **x+ }</P4200> <!-- port 1 dial plan -->
+    <P4200>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx+ | *x+ | **x+ }</P4200> <!-- port 1 dial plan -->
     <P401>1</P401>                                 <!-- port 2 active -->
     <P703>Ann Lee</P703>                           <!-- port 2 name -->
     <P747>pbx.example.com:5060</P747>              <!-- port 2 SIP server -->
@@ -25,7 +25,7 @@
     <P731>1</P731>                                 <!-- port 2 SIP registration -->
     <P743>1</P743>                                 <!-- port 2 SIP from the PBX only -->
     <P710>1</P710>                                 <!-- port 2 fax: pass-through -->
-    <P4201>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx | *x+ | **x+ }</P4201> <!-- port 2 dial plan -->
+    <P4201>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx+ | *x+ | **x+ }</P4201> <!-- port 2 dial plan -->
     <P212>2</P212>                                 <!-- config upgrade via HTTPS -->
     <P237>pbx.example.com/prov</P237>              <!-- config server path -->
     <P1360>001565abcdef</P1360>                      <!-- config server username -->
