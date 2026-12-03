@@ -25,6 +25,10 @@ export async function createTestDb(): Promise<{ db: Db; url: string; drop: () =>
   const url = new URL(TEST_DATABASE_URL!);
   url.pathname = `/${name}`;
   const { db, pool } = createDb(url.toString());
+  // drop() force-drops the database: a connection still closing gets "terminating connection
+  // due to administrator command" (57P01) with no listener, an unhandled error that fails the
+  // run. Query errors still reach their queries.
+  pool.on('connect', (c) => c.on('error', () => {}));
   await runMigrations(db);
   return {
     db,

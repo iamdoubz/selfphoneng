@@ -35,6 +35,10 @@ setSecretKey(config.APP_SECRET);
 
 const { db, pool } = createDb(config.DATABASE_URL);
 const app = buildApp(config, db); // creates the pino logger
+// An idle connection that loses Postgres (a restart, a network blip) errors on the pool; with no
+// listener that's an uncaught error and the api exits. The pool drops it and reconnects on the
+// next query, so a log line is enough.
+pool.on('error', (err) => app.log.warn({ err }, 'database: an idle connection was lost'));
 const ami = new AmiClient({
   host: config.AMI_HOST,
   port: config.AMI_PORT,
