@@ -21,8 +21,8 @@ Legend: 📖 read · 🔨 build · ✅ done when
    Contrack.
 1. **Grandstream HT802 V2 set up automatically** (step 3 of
    [Analog phone adapters](#analog-phone-adapters-owner-2026-10-21-wanted-the-owner-is-buying-an-ht802-v2)):
-   several lines on one device and the `grandstream-ata.ts` template with the dial plan. Starts
-   when the owner's HT802 V2 arrives: its config export gives port 2's P-values.
+   several lines on one device and the `grandstream-ata.ts` template with the dial plan. Built
+   2026-12-02 from the owner's unit (07 §3.7); open: the unit fetching its file.
 2. Cisco ATA 191/192 and SPA112/122 (step 4 there).
 3. [More SIP providers](#more-sip-providers-owner-2026-10-21-wanted-next-after-002): Telnyx,
    Flowroute, Twilio.
@@ -313,6 +313,10 @@ Each one checked against a real account before it's called supported (06's verif
    differ from the desk phones' account 2: take them from Grandstream's config template or an
    export of the real unit, not from memory. Fax: Pass-Through and PCMU only; T.38 stays out
    (00 §2).
+   As built (2026-12-02): vendor `grandstream_ata`, `device_lines` for port 2 (port 1 stays
+   `devices.extension_id`), `templates/grandstream-ata.ts`, P-values read from the owner's unit
+   (07 §3.7). Fax is Pass-Through; the codec list keeps its default (PCMU first), not PCMU only.
+   **Open:** the unit fetching its file and registering both ports; the dial plan check in step 2.
 4. Later (Cisco): `cisco-ata.ts` for ATA 191/192 (multiplatform firmware) and SPA112/122
    (end of support 2025-05-31): `<flat-profile>` XML, `_1_`/`_2_` per line, served at
    `/prov/<mac>.xml`. No DHCP login, so the Phones page shows the `Profile_Rule` to paste

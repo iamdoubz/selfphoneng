@@ -586,6 +586,7 @@ export const phoneVendor = pgEnum('phone_vendor', [
   'grandstream',
   'polycom',
   'snom',
+  'grandstream_ata',
   'generic',
 ]);
 
@@ -603,6 +604,21 @@ export const devices = pgTable('devices', {
   lastProvisionedIp: inet(),
   ...timestamps,
 });
+
+/** A device's lines after the first (an ATA's port 2); port 1 is devices.extension_id. */
+export const deviceLines = pgTable(
+  'device_lines',
+  {
+    deviceId: uuid()
+      .notNull()
+      .references(() => devices.id, { onDelete: 'cascade' }),
+    port: integer().notNull(),
+    extensionId: uuid()
+      .notNull()
+      .references(() => extensions.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.deviceId, t.port] })],
+);
 
 // ───────────── history, media, messaging ─────────────
 export const cdr = pgTable(

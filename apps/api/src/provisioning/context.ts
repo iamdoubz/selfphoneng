@@ -5,7 +5,7 @@ import { phoneTimezone, type PhoneTimezone, type PhoneVendor } from '@selfphonen
 import type { Config } from '../config.ts';
 import { decrypt } from '../crypto/secrets.ts';
 import type { Db } from '../db/client.ts';
-import { devices, extensions } from '../db/schema.ts';
+import { deviceLines, devices, extensions } from '../db/schema.ts';
 import { readBooks } from '../contacts/book.ts';
 import { getSetting } from '../services/settings.ts';
 import { loadDialRules, type DialRule } from './dialplan.ts';
@@ -17,7 +17,9 @@ export type ProvisionContext = {
   host: string; // PUBLIC_HOSTNAME
   sipPort: number;
   transport: 'udp';
-  ext: { number: string; name: string; sipPassword: string };
+  ext: LineAccount;
+  /** Every line, port 1 (= ext) first: an ATA has one per port (07 §3.7). */
+  lines: { port: number; ext: LineAccount }[];
   voicemailNumber: '*97';
   /** extensions.blf_numbers in order, labeled with the extension's name when there is one. */
   blf: { number: string; label: string }[];
@@ -33,6 +35,8 @@ export type ProvisionContext = {
   /** What's dialable (dialplan.ts), so phones can send complete numbers at once. */
   dialRules: DialRule[];
 };
+
+export type LineAccount = { number: string; name: string; sipPassword: string };
 
 export const NTP_SERVER = 'pool.ntp.org';
 
@@ -62,6 +66,17 @@ export async function loadContext(
         ).map((x) => [x.number, x.name])
       : [],
   );
+  const more = await db
+    .select({ port: deviceLines.port, e: extensions })
+    .from(deviceLines)
+    .innerJoin(extensions, eq(extensions.id, deviceLines.extensionId))
+    .where(eq(deviceLines.deviceId, d.id))
+    .orderBy(asc(deviceLines.port));
+  const account = (x: typeof e): LineAccount => ({
+    number: x.number,
+    name: x.name,
+    sipPassword: decrypt(x.sipPasswordEnc),
+  });
   const iana = await getSetting(db, 'general.timezone');
   const provPassword = decrypt(d.provisioningPasswordEnc);
   return {
@@ -74,7 +89,11 @@ export async function loadContext(
       // ponytail: desk phones register over UDP (they sit on the LAN); TLS when someone needs it.
       sipPort: await getSetting(db, 'sip.udpPort'),
       transport: 'udp',
-      ext: { number: e.number, name: e.name, sipPassword: decrypt(e.sipPasswordEnc) },
+      ext: account(e),
+      lines: [
+        { port: 1, ext: account(e) },
+        ...more.map((l) => ({ port: l.port, ext: account(l.e) })),
+      ],
       voicemailNumber: '*97',
       blf: e.blfNumbers.map((n) => ({ number: n, label: names.get(n) ?? n })),
       timezone: { ...phoneTimezone(iana), iana },

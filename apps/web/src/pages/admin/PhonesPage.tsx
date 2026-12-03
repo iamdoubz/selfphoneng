@@ -21,6 +21,7 @@ const VENDOR: Record<PhoneVendor, string> = {
   grandstream: 'Grandstream',
   polycom: 'Polycom / Poly VVX (experimental)',
   snom: 'Snom (experimental)',
+  grandstream_ata: 'Grandstream HT802 analog adapter',
   generic: 'Other (set up by hand)',
 };
 const fmtMac = (m: string) => m.match(/../g)!.join(':');
@@ -83,6 +84,12 @@ export function PhonesPage() {
                   </td>
                   <td className="px-3 py-2">
                     {d.extensionNumber} {d.extensionName}
+                    {d.lines.map((l) => (
+                      <div key={l.port}>
+                        {l.extensionNumber} {l.extensionName}
+                        <span className="text-muted"> · port {l.port}</span>
+                      </div>
+                    ))}
                   </td>
                   <td className="px-3 py-2 text-muted">
                     {d.lastProvisionedAt
@@ -146,7 +153,9 @@ function PhoneDrawer({
     model: phone?.model ?? '',
     label: phone?.label ?? '',
     extensionId: phone?.extensionId ?? '',
+    port2: phone?.lines.find((l) => l.port === 2)?.extensionId ?? '',
   });
+  const ata = form.vendor === 'grandstream_ata';
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useMutation({
     mutationFn: (body: DeviceCreate) =>
@@ -155,8 +164,10 @@ function PhoneDrawer({
   });
 
   function submit() {
+    const { port2, ...rest } = form;
     const parsed = DeviceCreateSchema.safeParse({
-      ...form,
+      ...rest,
+      lines: ata && port2 ? [{ port: 2, extensionId: port2 }] : [],
       model: form.model.trim() || null,
       label: form.label.trim() || null,
     });
@@ -232,7 +243,7 @@ function PhoneDrawer({
             />
           )}
         </Field>
-        <Field label="User" error={errors.extensionId}>
+        <Field label={ata ? 'Port 1 user' : 'User'} error={errors.extensionId}>
           {(p) => (
             <select
               {...p}
@@ -249,6 +260,29 @@ function PhoneDrawer({
             </select>
           )}
         </Field>
+        {ata && (
+          <Field
+            label="Port 2 user"
+            error={errors.lines}
+            hint="Optional: leave empty to switch port 2 off"
+          >
+            {(p) => (
+              <select
+                {...p}
+                className={inputClass}
+                value={form.port2}
+                onChange={(e) => set('port2')(e.target.value)}
+              >
+                <option value="">Nobody</option>
+                {exts.data?.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.number} {x.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        )}
         {form.vendor === 'grandstream' && (
           <p className="text-sm text-muted">
             Grandstream line keys differ by model, so busy-lamp keys aren't set: add them on the
@@ -311,12 +345,16 @@ function SetupInfo({ phone }: { phone: DeviceDto }) {
   return (
     <section aria-label="Set up the phone" className="rounded-md bg-subtle p-3 text-sm">
       <p className="mb-2">
-        {phone.vendor === 'polycom' || phone.vendor === 'snom'
-          ? 'In the phone’s provisioning (setting server) settings, over HTTPS, or with DHCP option 66, set:'
-          : 'In the phone’s web page (Settings → Auto Provision), or with DHCP option 66, set:'}
+        {phone.vendor === 'grandstream_ata'
+          ? 'In the adapter’s web page, Maintenance → Upgrade and Provisioning → Config File, set Config Upgrade via to HTTPS and:'
+          : phone.vendor === 'polycom' || phone.vendor === 'snom'
+            ? 'In the phone’s provisioning (setting server) settings, over HTTPS, or with DHCP option 66, set:'
+            : 'In the phone’s web page (Settings → Auto Provision), or with DHCP option 66, set:'}
       </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-        {row('Server URL', phone.provisioningUrl)}
+        {phone.vendor === 'grandstream_ata'
+          ? row('Config Server Path', phone.provisioningUrl.replace(/^https:\/\/|\/$/g, ''))
+          : row('Server URL', phone.provisioningUrl)}
         {row('Username', phone.mac)}
         {row('Password', phone.provisioningPassword)}
       </dl>

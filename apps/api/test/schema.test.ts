@@ -117,11 +117,11 @@ describe.skipIf(!hasTestDb)('schema matches spec 02', () => {
   beforeAll(async () => ({ db, drop } = await createTestDb()));
   afterAll(() => drop?.());
 
-  it('creates all 51 tables', async () => {
+  it('creates all 52 tables', async () => {
     const r = await db.execute(
       sql`select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
     );
-    expect(r.rows[0]).toEqual({ n: 51 });
+    expect(r.rows[0]).toEqual({ n: 52 });
   });
 
   it.each(Object.keys(EXPECTED))('%s columns', async (table) => {

@@ -428,7 +428,7 @@ create table paging_group_members (
 );
 
 -- ───────────── devices (provisioning) ─────────────
-create type phone_vendor as enum ('yealink', 'grandstream', 'polycom', 'generic');
+create type phone_vendor as enum ('yealink', 'grandstream', 'polycom', 'snom', 'grandstream_ata', 'generic');
 
 create table devices (
   id                       uuid primary key default gen_random_uuid(),
@@ -440,6 +440,13 @@ create table devices (
   provisioning_password_enc text not null,            -- HTTP basic auth password for this device
   last_provisioned_at      timestamptz,
   last_provisioned_ip      inet
+);
+
+create table device_lines (                           -- lines after the first: an ATA's port 2 (07 §3.7)
+  device_id    uuid not null references devices(id) on delete cascade,
+  port         int not null,                          -- 2 (port 1 is devices.extension_id)
+  extension_id uuid not null references extensions(id) on delete cascade,
+  primary key (device_id, port)
 );
 
 -- ───────────── history, media, messaging ─────────────

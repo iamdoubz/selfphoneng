@@ -36,7 +36,7 @@ type ProvisionContext = {
 |---|---|---|
 | `GET /prov/<mac>.cfg` | Yealink (also Polycom master, see §3.3) | MAC lowercase. Decide by `devices.vendor` |
 | `GET /prov/y0000000000<xx>.cfg` | Yealink common file | Return an empty valid file `#!version:1.0.0.1\n` |
-| `GET /prov/cfg<mac>.xml` | Grandstream | |
+| `GET /prov/cfg<mac>.xml` | Grandstream (desk phones, and the HT802 ATA: §3.7) | |
 | `GET /prov/phone-<mac>.cfg` | Polycom (§3.3) | the account file the master file names |
 | `GET /prov/snom<model>-<MAC>.htm` | Snom (§3.5) | the phone sends its MAC in capitals; `snom<model>.htm` is a 404 |
 | `GET /prov/phonebook/<mac>.xml` | both | extensions + the phone owner's contacts + company phonebook (11 §6.2), vendor-specific XML |
@@ -205,6 +205,36 @@ template or a real phone's export, never memory):
 - **Gigaset**: its newer desk phones take a Snom-like XML; DECT bases have their own.
 - **Cisco**: SPA/MPP phones take `<flat-profile>` XML (as the ATAs in 09); 7900/8800 phones on
   enterprise firmware need TFTP and aren't planned.
+
+### 3.7 Grandstream HT802 V2 (analog adapter)
+Vendor `grandstream_ata`, template `templates/grandstream-ata.ts`, served as `cfg<mac>.xml` like
+the desk phones. One user per FXS port: port 1 is `devices.extension_id`, port 2 a
+`device_lines` row (02). The Phones page asks for a port 2 user; only this vendor takes one.
+
+P-values were read from the unit's own web UI (firmware 1.0.11.4, 2026-12-02), not from memory.
+Port 2 is port 1 + 700 for most fields, but not all:
+
+| Field | Port 1 | Port 2 |
+|---|---|---|
+| Account Active | P271 | P401 |
+| Name | P3 | P703 |
+| Primary SIP Server | P47 | P747 |
+| Outbound Proxy | P48 | P748 |
+| SIP User ID / Authenticate ID | P35 / P36 | P735 / P736 |
+| SIP Authentication Password | P34 | P734 |
+| SIP Transport (0 UDP) | P130 | P830 |
+| SIP Registration | P31 | P731 |
+| Allow Incoming SIP Messages from SIP Proxy Only | P243 | P743 |
+| Fax Mode (1 Pass-Through) | P228 | P710 |
+| Dial Plan (dialplan.ts, Grandstream form) | P4200 | P4201 |
+
+Device-wide: Config Upgrade via P212 (2 = HTTPS), Config Server Path P237 (`<host>/prov`, no
+scheme), Config Server Username/Password P1360/P1361. A port with no user is switched off and its
+account cleared. Not set: time zone (only the caller-ID clock uses it), vocoders and DTMF (the
+defaults, PCMU and RFC2833 first, are what we want), `P8467` (Download and Process All Available
+Config Files: either works). The config export leaves the passwords out.
+- **Open:** a real HT802 fetching the file: does it send Basic auth with P1360/P1361, and does
+  it register both ports from it.
 
 ### 3.4 Timezone mapping
 `provisioning/timezones.ts`: a table for at least the US/Canada zones (Eastern, Central,

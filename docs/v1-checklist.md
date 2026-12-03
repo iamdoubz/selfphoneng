@@ -31,6 +31,16 @@ Tick a box only with proof: a date and what was seen.
 
 On hold until the owner has the phones (2026-10-21).
 
+## Real analog adapter (HT802 V2, 07 §3.7)
+
+The owner has one (2026-12-02); test once the server runs the `feat/ht802-ata` build.
+
+- [ ] It fetches its file with the Config Server Username/Password as Basic auth (a 401 in the
+      api log means it doesn't).
+- [ ] Both ports register from the fetched file (its Status page and `pjsip show contacts`).
+- [ ] Dial plan: 911 and a full 10-digit number go out at once; an internal number waits for the
+      pause or `#`.
+
 ## Someone else installs it (M11)
 
 - [x] An outside tester follows only the admin guide and gets inbound and outbound calls working
