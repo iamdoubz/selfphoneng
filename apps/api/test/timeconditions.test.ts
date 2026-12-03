@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { timeConditions } from '../src/db/schema.ts';
+import { usFederalHolidays } from '../src/services/holidays.ts';
 import { handleToggle } from '../src/services/toggles.ts';
 import { hasTestDb } from './db.ts';
 import { ADMIN, H, createTestApp } from './app.ts';
@@ -117,23 +118,37 @@ describe.skipIf(!hasTestDb)('office hours and holidays', () => {
       endDate: '2026-12-24',
     });
     expect(bad.statusCode).toBe(400);
+    // The dialplan only has one-time holidays within the coming year: use a year whose
+    // Thanksgiving is still ahead (a fixed 2026 broke once Nov 26, 2026 passed).
+    const day = (y: number, name: string) =>
+      usFederalHolidays(y).find((h) => h.name.startsWith(name))!.date;
+    const now = new Date();
+    const thisYear = now.getUTCFullYear();
+    const year =
+      day(thisYear, 'Thanksgiving') > now.toISOString().slice(0, 10) ? thisYear : thisYear + 1;
+    const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+    const when = (d: string) => `${Number(d.slice(8))},${MON[Number(d.slice(5, 7)) - 1]}`;
+    // Christmas on the date the import uses (Dec 24 when the 25th is a Saturday).
+    const xmasDate = day(year, 'Christmas');
     const xmas = await req('POST', '/api/holidays', {
       name: 'Christmas',
-      startDate: '2026-12-25',
-      endDate: '2026-12-25',
+      startDate: xmasDate,
+      endDate: xmasDate,
       recurringYearly: true,
     });
     expect(xmas.statusCode).toBe(201);
-    expect((await req('POST', '/api/holidays/import-us-federal', { year: 2026 })).json()).toEqual({
-      added: 10, // Christmas (Dec 25) is already listed
+    expect((await req('POST', '/api/holidays/import-us-federal', { year })).json()).toEqual({
+      added: 10, // Christmas is already listed
     });
-    expect((await req('POST', '/api/holidays/import-us-federal', { year: 2026 })).json()).toEqual({
+    expect((await req('POST', '/api/holidays/import-us-federal', { year })).json()).toEqual({
       added: 0,
     });
     expect((await req('GET', '/api/holidays')).json().items).toHaveLength(11);
     const conf = await dialplan();
-    expect(conf).toContain('GotoIfTime(*,*,25,dec,America/Chicago?holiday)');
-    expect(conf).toContain('GotoIfTime(*,*,26,nov,America/Chicago?holiday)'); // Thanksgiving
+    expect(conf).toContain(`GotoIfTime(*,*,${when(xmasDate)},America/Chicago?holiday)`);
+    expect(conf).toContain(
+      `GotoIfTime(*,*,${when(day(year, 'Thanksgiving'))},America/Chicago?holiday)`,
+    );
   });
 
   it('delete is refused while a phone number points at it', async () => {
