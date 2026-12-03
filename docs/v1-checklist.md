@@ -35,8 +35,9 @@ On hold until the owner has the phones (2026-10-21).
 
 The owner has one (2026-12-02); test once the server runs the `feat/ht802-ata` build.
 
-- [ ] It fetches its file with the Config Server Username/Password as Basic auth (a 401 in the
-      api log means it doesn't).
+- [x] It fetches its file with the Config Server Username/Password as Basic auth (2026-12-03,
+      owner: fetched after a reboot, "Always Authenticate before Challenge" off; port 1
+      registered).
 - [ ] Both ports register from the fetched file (its Status page and `pjsip show contacts`).
 - [ ] Dial plan: 911 and a full 10-digit number go out at once; an internal number waits for the
       pause or `#`. 2026-12-03: `xxx` sent `955` of `9 555…` (busy mid-number); now `xxx+`, test

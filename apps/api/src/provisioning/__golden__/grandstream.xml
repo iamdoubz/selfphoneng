@@ -11,6 +11,7 @@
     <P3>Dan &quot;D&quot; &lt;Doe&gt; &amp; Co  x = 1</P3>         <!-- display name -->
     <P33>*97</P33>                               <!-- voicemail -->
     <P130>0</P130>                                 <!-- SIP transport -->
+    <P32>5</P32>                                 <!-- register expiration (minutes) -->
     <P212>2</P212>                                 <!-- config upgrade via HTTPS -->
     <P237>pbx.example.com/prov</P237>              <!-- config server path -->
     <P1360>001565abcdef</P1360>                      <!-- HTTP(S) username -->

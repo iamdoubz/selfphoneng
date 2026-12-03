@@ -22,6 +22,8 @@ export function grandstream(c: ProvisionContext): string {
     p(3, c.ext.name, 'display name'),
     p(33, c.voicemailNumber, 'voicemail'),
     p(130, TRANSPORT[c.transport], 'SIP transport'),
+    // The phone's 60 minutes left it unreachable for up to an hour after Asterisk restarted.
+    p(32, 5, 'register expiration (minutes)'),
     p(212, 2, 'config upgrade via HTTPS'),
     p(237, `${c.host}/prov`, 'config server path'),
     p(1360, c.provUser, 'HTTP(S) username'),

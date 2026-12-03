@@ -11,6 +11,7 @@
     <P34>Ab3dEf9hIj2kLm4nOp6qRs8t</P34>          <!-- port 1 password -->
     <P130>0</P130>                                 <!-- port 1 SIP transport -->
     <P31>1</P31>                                 <!-- port 1 SIP registration -->
+    <P32>5</P32>                                 <!-- port 1 register expiration (min) -->
     <P243>1</P243>                                 <!-- port 1 SIP from the PBX only -->
     <P228>1</P228>                                 <!-- port 1 fax: pass-through -->
     <P4200>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx+ | *x+ | **x+ }</P4200> <!-- port 1 dial plan -->
@@ -23,6 +24,7 @@
     <P734>Zz9yXx8wVv7uTt6sRr5qPp4o</P734>          <!-- port 2 password -->
     <P830>0</P830>                                 <!-- port 2 SIP transport -->
     <P731>1</P731>                                 <!-- port 2 SIP registration -->
+    <P732>5</P732>                                 <!-- port 2 register expiration (min) -->
     <P743>1</P743>                                 <!-- port 2 SIP from the PBX only -->
     <P710>1</P710>                                 <!-- port 2 fax: pass-through -->
     <P4201>{ 911 | 9911 | [2-9]xx[2-9]xxxxxx | 1[2-9]xx[2-9]xxxxxx | xxx+ | *x+ | **x+ }</P4201> <!-- port 2 dial plan -->

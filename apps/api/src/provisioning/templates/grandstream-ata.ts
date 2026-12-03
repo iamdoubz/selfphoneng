@@ -20,6 +20,7 @@ const PORTS = {
     password: 34,
     transport: 130,
     register: 31,
+    expires: 32,
     proxyOnly: 243,
     fax: 228,
     dialPlan: 4200,
@@ -34,6 +35,7 @@ const PORTS = {
     password: 734,
     transport: 830,
     register: 731,
+    expires: 732,
     proxyOnly: 743,
     fax: 710,
     dialPlan: 4201,
@@ -66,6 +68,9 @@ export function grandstreamAta(c: ProvisionContext): string {
       p(P.password, ext.sipPassword, `port ${n} password`),
       p(P.transport, TRANSPORT[c.transport], `port ${n} SIP transport`),
       p(P.register, 1, `port ${n} SIP registration`),
+      // Minutes; the ATA's 60 left a port unreachable for up to an hour after Asterisk restarted.
+      // 5 like the desk phones (Yealink, Polycom: 300 s).
+      p(P.expires, 5, `port ${n} register expiration (min)`),
       p(P.proxyOnly, 1, `port ${n} SIP from the PBX only`),
       p(P.fax, 1, `port ${n} fax: pass-through`),
       p(P.dialPlan, dialPlan, `port ${n} dial plan`),
