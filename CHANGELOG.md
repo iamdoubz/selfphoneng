@@ -5,8 +5,16 @@ tag (08 §3.1): `selfphoneng-api`, `selfphoneng-asterisk` and `selfphoneng-probe
 the Gitea registry. From v0.0.3 the release also has the probe as downloads for machines without
 Docker.
 
-## Unreleased
+## v0.0.19 — 2026-12-04
 
+**Before you update:** no database changes since v0.0.18. Portainer: change both tags to
+`0.0.19` and redeploy. Compose: `sudo scripts/update.sh v0.0.19`.
+
+- **New:** everyone can pick their own hold music, under **My settings** → **Calls** → **Hold
+  music**: the default music or any set an admin made on **Sounds & music**. Only admins make
+  sets and upload music.
+- **Docs:** the analog phones guide has a [hold and transfer](docs/admin-guide/ata.md#hold-and-transfer)
+  section: hold and transfer with the hook flash, `##` and `*2`, and parking calls on 700.
 - **Fixed:** after Asterisk restarted (an update, a reboot), a Grandstream HT802 adapter or
   Grandstream desk phone showed **Offline** and couldn't be called (calls out still worked) for
   up to an hour, until it registered again. They now register every 5 minutes, like the other
