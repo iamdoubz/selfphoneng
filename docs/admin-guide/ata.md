@@ -2,7 +2,7 @@
 
 An analog telephone adapter (ATA) connects ordinary phones, with a phone cord, to SelfPhoneNG.
 Each port of the ATA is one user's phone. Calls, voicemail (with the stutter dial tone when a
-message waits), `*` codes, transfer with the hook flash, and 911 all work.
+message waits), `*` codes, [hold and transfer](#hold-and-transfer) with the hook flash, and 911 all work.
 
 A Grandstream HT802 V2 can set itself up, like the desk phones: see
 [Automatic setup](#automatic-setup-grandstream-ht802-v2). Other adapters you set up by hand, in
@@ -90,6 +90,21 @@ looks like:
 - Numbers that match no rule can't be dialed from the ATA. It's made from your outbound routes
   and the lengths of your internal numbers: after changing either (a new route, or Settings →
   Numbering), copy it again.
+
+## Hold and transfer
+
+An analog phone does these with the **flash**: tap the hook switch for about half a second, or
+press **Flash**/**Link** if the phone has it.
+
+- **Hold:** flash. The caller hears hold music and you get a dial tone. Flash again to go back.
+- **Transfer, announced:** flash, dial the extension, tell them who's calling, hang up. If they
+  don't take it, flash to get the caller back.
+- **Transfer, unannounced:** flash, dial the extension, hang up while it rings. If that drops the
+  call on your adapter, use `##` below.
+- **Keypad codes**, on calls that rang this phone: `##` + extension sends the call straight there;
+  `*2` + extension announces it first (hang up to hand it over).
+- **Park:** transfer to `700`, and the system reads out a slot (701–720). Anyone can dial that
+  slot to take the call; it rings back after 2 minutes.
 
 ## Things to know
 
