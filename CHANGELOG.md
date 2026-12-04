@@ -5,6 +5,14 @@ tag (08 §3.1): `selfphoneng-api`, `selfphoneng-asterisk` and `selfphoneng-probe
 the Gitea registry. From v0.0.3 the release also has the probe as downloads for machines without
 Docker.
 
+## Unreleased
+
+- **Fixed:** after Asterisk restarted (an update, a reboot), a Grandstream HT802 adapter or
+  Grandstream desk phone showed **Offline** and couldn't be called (calls out still worked) for
+  up to an hour, until it registered again. They now register every 5 minutes, like the other
+  phones. They pick it up the next time they fetch their settings (reboot them); one set up by
+  hand can set **Register Expiration** to 5 itself.
+
 ## v0.0.18 — 2026-12-03
 
 **Before you update:** no database changes since v0.0.17. Coming from v0.0.15 or v0.0.16 (don't
