@@ -141,6 +141,7 @@ Phonebook XML:
     <P3>{ext.name}</P3>                <!-- display name -->
     <P33>*97</P33>                     <!-- voicemail -->
     <P130>{0 udp | 1 tcp | 2 tls}</P130>
+    <P32>5</P32>                       <!-- register expiration, minutes -->
     <P212>2</P212>                     <!-- config upgrade via HTTPS -->
     <P237>{host}/prov</P237>           <!-- config server path -->
     <P1360>{provUser}</P1360>          <!-- HTTP(S) username -->
@@ -224,6 +225,7 @@ Port 2 is port 1 + 700 for most fields, but not all:
 | SIP Authentication Password | P34 | P734 |
 | SIP Transport (0 UDP) | P130 | P830 |
 | SIP Registration | P31 | P731 |
+| Register Expiration, minutes (5; the ATA's 60 kept a port unreachable after an Asterisk restart) | P32 | P732 |
 | Allow Incoming SIP Messages from SIP Proxy Only | P243 | P743 |
 | Fax Mode (1 Pass-Through) | P228 | P710 |
 | Dial Plan (dialplan.ts, Grandstream form) | P4200 | P4201 |
