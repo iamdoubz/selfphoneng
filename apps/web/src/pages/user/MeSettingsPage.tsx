@@ -92,6 +92,7 @@ function SettingsForms({ me }: { me: MeDto }) {
           Calls
         </h2>
         <DndSwitch me={me} />
+        <HoldMusic me={me} />
         <Forwarding me={me} />
       </section>
       {me.voicemailEnabled && <Voicemail me={me} />}
@@ -105,6 +106,33 @@ function SettingsForms({ me }: { me: MeDto }) {
       </section>
       <MobileApp />
       <SignInCard />
+    </div>
+  );
+}
+
+/** What callers hear when I put them on hold. Admins make the choices on Sounds & music. */
+function HoldMusic({ me }: { me: MeDto }) {
+  const save = useUpdateMe();
+  return (
+    <div className="flex flex-col gap-1">
+      <Field label="Hold music" hint="What callers hear when you put them on hold">
+        {(p) => (
+          <select
+            {...p}
+            className={`${inputClass} max-w-64`}
+            value={me.mohClass}
+            disabled={save.isPending}
+            onChange={(e) => save.mutate({ mohClass: e.target.value })}
+          >
+            {['default', ...me.mohClasses].map((n) => (
+              <option key={n} value={n}>
+                {n === 'default' ? 'Default music' : n}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      {save.error && <Alert>{save.error.message}</Alert>}
     </div>
   );
 }

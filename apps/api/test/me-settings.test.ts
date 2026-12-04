@@ -67,8 +67,22 @@ describe.skipIf(!hasTestDb)('/api/me settings and phone toggles', () => {
       callReportTime: '08:00',
       callReportWeekday: 1,
       callReportSummaries: false,
+      mohClass: 'default',
+      mohClasses: [],
       contrack: null,
     });
+  });
+
+  it('hold music: I pick from the classes admins made; unknown ones refused', async () => {
+    expect((await dan('POST', '/api/moh-classes', { name: 'jazz' })).statusCode).toBe(403);
+    expect((await admin('POST', '/api/moh-classes', { name: 'jazz' })).statusCode).toBe(201);
+    expect((await dan('GET', '/api/me')).json().mohClasses).toEqual(['jazz']);
+    expect((await dan('PATCH', '/api/me', { mohClass: 'nope' })).statusCode).toBe(400);
+    const r = await dan('PATCH', '/api/me', { mohClass: 'jazz' });
+    expect(r.json().mohClass).toBe('jazz');
+    const [row] = await t.db.select().from(extensions).where(eq(extensions.number, '101'));
+    expect(row!.mohClass).toBe('jazz');
+    await dan('PATCH', '/api/me', { mohClass: 'default' });
   });
 
   it('DND and forwards: stored, then written to AstDB', async () => {

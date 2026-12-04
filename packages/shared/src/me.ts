@@ -37,6 +37,11 @@ export const MeUpdateSchema = z.object({
   callReportWeekday: z.number().int().min(0).max(6).optional(),
   /** Each recorded call's summary too (spec 10 §3). */
   callReportSummaries: z.boolean().optional(),
+  /** My callers' hold music: 'default' or a class an admin made on Sounds & music. */
+  mohClass: z
+    .string()
+    .regex(/^[a-z0-9-]{1,32}$/)
+    .optional(),
 });
 export type MeUpdate = z.input<typeof MeUpdateSchema>;
 
@@ -57,6 +62,9 @@ export type MeDto = {
   callReportTime: string;
   callReportWeekday: number;
   callReportSummaries: boolean;
+  mohClass: string;
+  /** The hold music I can pick, besides 'default'. */
+  mohClasses: string[];
   /** Contacts in Contrack mode (11 §4.3): my token, never shown again; null in builtin mode. */
   contrack: {
     connected: boolean;

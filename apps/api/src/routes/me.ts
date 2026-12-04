@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
@@ -26,6 +26,7 @@ import { getSetting } from '../services/settings.ts';
 import { requireAuth } from '../auth/guards.ts';
 import {
   extensions,
+  mohClasses,
   queueMembers,
   queues,
   userRuntimeState,
@@ -40,6 +41,7 @@ import {
   tokenFor,
 } from '../contacts/contrack.ts';
 import { iceServersFor } from '../services/ice.ts';
+import { assertMohClass } from './moh.ts';
 import { checkReason, setPaused } from '../services/queues.ts';
 import { badRequest, conflict, HttpError, notFound } from '../errors.ts';
 import { AudioError, MAX_UPLOAD_BYTES, toPcmWav } from '../media/audio.ts';
@@ -127,6 +129,10 @@ export async function meRoutes(app: FastifyInstance) {
       callReportTime: e.callReportTime,
       callReportWeekday: e.callReportWeekday,
       callReportSummaries: e.callReportSummaries,
+      mohClass: e.mohClass,
+      mohClasses: (
+        await db.select({ name: mohClasses.name }).from(mohClasses).orderBy(asc(mohClasses.name))
+      ).map((c) => c.name),
       contrack: await myContrack(userId),
     };
   }
@@ -241,6 +247,7 @@ export async function meRoutes(app: FastifyInstance) {
     }
     if (body.voicemailPin && isTrivialPin(body.voicemailPin, ext.number))
       throw badRequest('That PIN is too easy to guess (repeated, sequential or your extension)');
+    await assertMohClass(db, body.mohClass);
     const { dnd: _d, cfu: _u, cfb: _b, cfna: _n, voicemailPin, ...vm } = body;
     // A new call report schedule starts with its next period, not one that just ended.
     const rescheduled =
@@ -270,7 +277,7 @@ export async function meRoutes(app: FastifyInstance) {
         if (runtime[k] !== undefined) await setForward(app.ami, k, ext.number, runtime[k]);
     }
     if (runtime.dnd !== undefined) await app.live.loadFromDb();
-    if (voicemailPin) app.generator.requestApply('api-change');
+    if (voicemailPin || body.mohClass !== undefined) app.generator.requestApply('api-change');
     const changed = Object.keys(body).map((k) => (k === 'voicemailPin' ? 'voicemail PIN' : k));
     await audit(db, {
       actorUserId: req.user!.id,
