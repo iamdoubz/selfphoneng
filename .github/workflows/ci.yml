@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Runs on GitHub Actions and Gitea/Forgejo Actions (both read .github/workflows).
 name: ci
+# A pull request is checked by pull_request; push only checks what lands on main. Both on every
+# branch ran each PR twice, and tags a third time.
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
